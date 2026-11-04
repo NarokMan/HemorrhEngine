@@ -734,7 +734,7 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
     }
 
     // Create window
-    if (!SDL_CreateWindowAndRenderer("Hemorrhengine", WINDOW_WIDTH, WINDOW_HEIGHT, SDL_WINDOW_INPUT_FOCUS, &window, &renderer)) {
+    if (!SDL_CreateWindowAndRenderer("Hemorrhengine", 1280, 720, SDL_WINDOW_INPUT_FOCUS, &window, &renderer)) {
         SDL_Log(ANSI_COLOR_RED "Couldn't create window/renderer: %s" ANSI_COLOR_RESET, SDL_GetError());
         return SDL_APP_FAILURE;
     }
@@ -831,6 +831,7 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* event)
     std::string clusters_dir;
     std::string cluster_file_name;
     
+	SDL_ConvertEventToRenderCoordinates(renderer, event);
     switch (event->type) {
 
 	case SDL_EVENT_QUIT:
