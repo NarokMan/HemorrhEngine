@@ -829,6 +829,18 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 	
 	window_array.push_back(Window(503, 203, 200, 150, "Other window"));
 	window_array[1].add_item({ LABEL, "Wow a label." });
+	window_array[1].add_item({ LABEL, "Looooooooooooooooooooooooooooooooong ass label." });
+	window_array[1].add_item({ LABEL, "Filler label" });
+	window_array[1].add_item({ LABEL, "Filler label" });
+	window_array[1].add_item({ LABEL, "Filler label" });
+	window_array[1].add_item({ LABEL, "Filler label" });
+	window_array[1].add_item({ LABEL, "Filler label" });
+	window_array[1].add_item({ LABEL, "Filler label" });
+	window_array[1].add_item({ LABEL, "Filler label" });
+	window_array[1].add_item({ LABEL, "Filler label" });
+	window_array[1].add_item({ LABEL, "Filler label" });
+	window_array[1].add_item({ LABEL, "Filler label" });
+	window_array[1].add_item({ LABEL, "Filler label" });
 
     return SDL_APP_CONTINUE;
 

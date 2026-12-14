@@ -24,6 +24,7 @@ public:
 	Window(float x, float y, float w, float h, std::string title);
 	void add_item(window_item item);
 	void draw(SDL_Renderer* renderer);
+	void resize(float new_width, float new_height);
 
 private:
 

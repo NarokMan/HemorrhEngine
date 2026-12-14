@@ -6,7 +6,8 @@
 #define ANSI_COLOR_GREEN "\x1b[32m"
 #define ANSI_COLOR_RESET "\x1b[0m"
 
-#define RAIL_HEIGHT 25
+#define TEXT_SIZE 20
+#define RAIL_HEIGHT (TEXT_SIZE + 5)
 
 Window::Window(float x, float y, float w, float h, std::string title) {
 	loc_x = x;
@@ -39,7 +40,7 @@ void Window::draw(SDL_Renderer* renderer) {
 
 	// Loading font
 	SDL_Color text_color = { 255, 255, 255, 255 };
-	TTF_Font* font = TTF_OpenFont("ui/octin_spraypaint_a.ttf", 16);
+	TTF_Font* font = TTF_OpenFont("ui/octin_spraypaint_a.ttf", TEXT_SIZE);
 	if (!font) {
 		SDL_Log(ANSI_COLOR_RED "Font couldn't be loaded, dumbass: %s" ANSI_COLOR_RESET, SDL_GetError());
 		return;
@@ -66,11 +67,21 @@ void Window::draw(SDL_Renderer* renderer) {
 
 		case LABEL:
 
+			// Generate the label texture and find its size
 			temp_surface = TTF_RenderText_Blended(font, items[i].data.c_str(), items[i].data.size(), text_color);
 			temp_texture = SDL_CreateTextureFromSurface(renderer, temp_surface);
 			SDL_GetTextureSize(temp_texture, &text_w, &text_h);
+
+			if (width < text_w) { // If text is wider than the window, resize the winodw
+				width = text_w + 10;
+			}
+
+			if (height < RAIL_HEIGHT + TEXT_SIZE * (i + 1)) { // If text is taller than the window, resize the window
+				height = RAIL_HEIGHT + TEXT_SIZE * (i + 1) + 10;
+			}
+
 			text_x = loc_x;
-			text_y = loc_y + RAIL_HEIGHT + i * 16;
+			text_y = loc_y + RAIL_HEIGHT + i * TEXT_SIZE;
 			text_box = { text_x, text_y, text_w, text_h };
 			SDL_RenderTexture(renderer, temp_texture, NULL, &text_box);
 			SDL_DestroySurface(temp_surface);
@@ -86,3 +97,4 @@ void Window::draw(SDL_Renderer* renderer) {
 }
 
 void Window::add_item(window_item item) { items.push_back(item); }
+void Window::resize(float new_width, float new_height) { width = new_width; height = new_height; }
