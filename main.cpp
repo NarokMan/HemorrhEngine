@@ -672,6 +672,7 @@ SDL_Texture* ui_textures[EDITOR_IMAGES] = {
 std::vector<struct ui_button> ui_buttons;
 
 std::vector<Window> window_array;
+bool holding_a_window = false;
 
 int active_tool = -1;
 int active_cluster = -1;
@@ -862,17 +863,20 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* event)
 	SDL_ConvertEventToRenderCoordinates(renderer, event);
     switch (event->type) {
 
+		int mouse_x;
+		int mouse_y;
+
 	case SDL_EVENT_QUIT:
 		SDL_Log(ANSI_COLOR_GREEN "Quittin time" ANSI_COLOR_RESET);
         return SDL_APP_SUCCESS;
 		break;
     
 	case SDL_EVENT_MOUSE_BUTTON_UP:
-        int mouse_x = event->button.x;
-        int mouse_y = event->button.y;
+        mouse_x = event->button.x;
+        mouse_y = event->button.y;
 		if (event->button.button == SDL_BUTTON_LEFT) {
 			
-			SDL_Log("Mouse: %d, %d", mouse_x, mouse_y);
+			SDL_Log("Mouse released: %d, %d", mouse_x, mouse_y);
 			float snapped_mouse_x = screen_to_world(mouse_x, camera_x, zoom_scale, zoom_center_x) - fmod(screen_to_world(mouse_x, camera_x, zoom_scale, zoom_center_x), 10.0f);
 			float snapped_mouse_y = screen_to_world(mouse_y, camera_y, zoom_scale, zoom_center_y) - fmod(screen_to_world(mouse_y, camera_y, zoom_scale, zoom_center_y), 10.0f);
 			
@@ -885,7 +889,16 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* event)
 				}
 			}
 			
-            if (mouse_x > GRID_LEFT_MARGIN && mouse_y > GRID_UPPER_MARGIN && !(mouse_x > WINDOW_WIDTH - 120 && mouse_y > WINDOW_HEIGHT - 250)) {
+			if (holding_a_window) {
+				for (int i = 0; i < window_array.size(); i++) {
+					if (window_array[i].is_grabbed()) {
+						window_array[i].release();
+					}
+				}
+				holding_a_window = false;
+			}
+
+            if (mouse_x > GRID_LEFT_MARGIN && mouse_y > GRID_UPPER_MARGIN && !(mouse_x > WINDOW_WIDTH - 120 && mouse_y > WINDOW_HEIGHT - 250) && !holding_a_window) {
 
                 switch (active_tool) {
 
@@ -1345,7 +1358,32 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* event)
 		}
 		break;
 
+	case SDL_EVENT_MOUSE_BUTTON_DOWN:
+		mouse_x = event->button.x;
+		mouse_y = event->button.y;
+		if (event->button.button == SDL_BUTTON_LEFT) {
 
+			for (int i = 0; i < window_array.size(); i++) {
+				if (window_array[i].is_mouse_over(mouse_x, mouse_y) && !holding_a_window && !window_array[i].is_grabbed()) {
+					window_array[i].grab(mouse_x, mouse_y);
+					holding_a_window = true;
+				}
+			}
+
+		}
+		break;
+
+	case SDL_EVENT_MOUSE_MOTION:
+		mouse_x = event->button.x;
+		mouse_y = event->button.y;
+
+		for (int i = 0; i < window_array.size(); i++) {
+			if (window_array[i].is_grabbed()) {
+				window_array[i].repos(mouse_x - window_array[i].grabbed_offset_x, mouse_y - window_array[i].grabbed_offset_y);
+			}
+		}
+
+		break;
     }
 
     return SDL_APP_CONTINUE; 

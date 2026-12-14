@@ -126,4 +126,17 @@ void Window::add_item(SDL_Renderer* renderer, window_item item) {
 
 }
 
-void Window::resize(float new_width, float new_height) { width = new_width; height = new_height; }
+void Window::repos(float new_x, float new_y) { loc_x = new_x; loc_y = new_y; }
+bool Window::is_mouse_over(float mouse_x, float mouse_y) { // check if the mouse is over this window
+	return mouse_x >= loc_x && mouse_x <= loc_x + width && mouse_y >= loc_y && mouse_y <= loc_y + RAIL_HEIGHT;
+}
+void Window::grab(float mouse_x, float mouse_y) {
+	grabbed = 1;
+	grabbed_offset_x = mouse_x - loc_x;
+	grabbed_offset_y = mouse_y - loc_y;
+	SDL_Log(ANSI_COLOR_GREEN "Guards! Seize window '%s'!" ANSI_COLOR_RESET, title_label.c_str());
+}
+void Window::release() { 
+	grabbed = 0;
+	SDL_Log(ANSI_COLOR_GREEN "Release him!" ANSI_COLOR_RESET);
+}
