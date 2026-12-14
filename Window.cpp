@@ -1,12 +1,19 @@
 #include "Window.h"
 #include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
+
+#define ANSI_COLOR_RED "\x1b[31m"
+#define ANSI_COLOR_GREEN "\x1b[32m"
+#define ANSI_COLOR_RESET "\x1b[0m"
+
 #define RAIL_HEIGHT 25
 
-Window::Window(float x, float y, float w, float h) {
+Window::Window(float x, float y, float w, float h, std::string title) {
 	loc_x = x;
 	loc_y = y;
 	width = w;
 	height = h;
+	title_label = title;
 }
 
 void Window::draw(SDL_Renderer* renderer) {
@@ -15,7 +22,6 @@ void Window::draw(SDL_Renderer* renderer) {
 	SDL_FRect reverse_rail_rect = { loc_x + width, loc_y + RAIL_HEIGHT, -width, -RAIL_HEIGHT};
 	SDL_FRect window_rect = { loc_x, loc_y, width, height };
 	SDL_FRect reverse_window_rect = { loc_x + width, loc_y + height, -width, -height};
-	
 
 	if (height > 50) {
 		
@@ -32,4 +38,50 @@ void Window::draw(SDL_Renderer* renderer) {
 		SDL_RenderRect(renderer, &reverse_rail_rect);
 	}
 
+	// Loading font
+	SDL_Color text_color = { 255, 255, 255, 255 };
+	TTF_Font* font = TTF_OpenFont("ui/octin_spraypaint_a.ttf", 16);
+	if (!font) {
+		SDL_Log(ANSI_COLOR_RED "Font couldn't be loaded, dumbass: %s" ANSI_COLOR_RESET, SDL_GetError());
+		return;
+	}
+
+	SDL_Surface* temp_surface;
+	SDL_Texture* temp_texture;
+	float text_x, text_y, text_w, text_h;
+	SDL_FRect text_box;
+
+	temp_surface = TTF_RenderText_Blended(font, title_label.c_str(), title_label.size(), text_color);
+	temp_texture = SDL_CreateTextureFromSurface(renderer, temp_surface);
+	SDL_GetTextureSize(temp_texture, &text_w, &text_h);
+	text_x = loc_x;
+	text_y = loc_y;
+	text_box = { text_x, text_y, text_w, text_h };
+	SDL_RenderTexture(renderer, temp_texture, NULL, &text_box);
+	SDL_DestroySurface(temp_surface);
+	SDL_DestroyTexture(temp_texture);
+
+	for (int i = 0; i < items.size(); i++) { // Going thru window items and drawing them
+
+		switch (items[i].item_type) {
+
+		case LABEL:
+
+			temp_surface = TTF_RenderText_Blended(font, items[i].data.c_str(), items[i].data.size(), text_color);
+			temp_texture = SDL_CreateTextureFromSurface(renderer, temp_surface);
+			SDL_GetTextureSize(temp_texture, &text_w, &text_h);
+			text_x = loc_x;
+			text_y = loc_y + RAIL_HEIGHT + i * 16;
+			text_box = { text_x, text_y, text_w, text_h };
+			SDL_RenderTexture(renderer, temp_texture, NULL, &text_box);
+			SDL_DestroySurface(temp_surface);
+			SDL_DestroyTexture(temp_texture);
+			break;
+
+		}
+
+	}
+
 }
+
+void Window::add_item(window_item item) { items.push_back(item); }

@@ -99,8 +99,6 @@ struct map_data {
 	
 };
 
-Window gui_window(203, 203, 200, 150);
-
 // Helps with displaying coordinates correctly when zooming out or in
 int world_to_screen(float world_x, float camera_x, float zoom, float screen_center_x) {
     float pan_x = camera_x * zoom;
@@ -673,6 +671,8 @@ SDL_Texture* ui_textures[EDITOR_IMAGES] = {
 
 std::vector<struct ui_button> ui_buttons;
 
+std::vector<Window> window_array;
+
 int active_tool = -1;
 int active_cluster = -1;
 int active_puck = -1;
@@ -821,6 +821,11 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
     else {
         SDL_Log(ANSI_COLOR_GREEN "Created da buttons!" ANSI_COLOR_RESET);
     }
+
+	window_array.push_back(Window(203, 203, 200, 150, "Window 1"));
+	window_array[0].add_item({ LABEL, "This is a label." });
+	window_array[0].add_item({ LABEL, "This is another label." });
+	window_array[0].add_item({ LABEL, "This is the last label." });
 
     return SDL_APP_CONTINUE;
 
@@ -1628,7 +1633,9 @@ SDL_AppResult SDL_AppIterate(void* appstate)
         SDL_RenderRect(renderer, &active_button_rect);
     }
 
-	gui_window.draw(renderer);
+	for (int i = 0; i < window_array.size(); i++) {
+		window_array[i].draw(renderer);
+	}
 
     SDL_RenderPresent(renderer);
 
