@@ -822,25 +822,26 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
         SDL_Log(ANSI_COLOR_GREEN "Created da buttons!" ANSI_COLOR_RESET);
     }
 
-	window_array.push_back(Window(203, 203, 200, 150, "Window 1"));
-	window_array[0].add_item({ LABEL, "This is a label." });
-	window_array[0].add_item({ LABEL, "This is another label." });
-	window_array[0].add_item({ LABEL, "This is the last label." });
+	window_array.push_back(Window(renderer, 203, 203, 200, 150, "Window 1"));
+	window_array[0].add_item(renderer, { LABEL, "This is a label." });
+	window_array[0].add_item(renderer, { LABEL, "This is another label." });
+	window_array[0].add_item(renderer, { LABEL, "This is the last label." });
 	
-	window_array.push_back(Window(503, 203, 200, 150, "Other window"));
-	window_array[1].add_item({ LABEL, "Wow a label." });
-	window_array[1].add_item({ LABEL, "Looooooooooooooooooooooooooooooooong ass label." });
-	window_array[1].add_item({ LABEL, "Filler label" });
-	window_array[1].add_item({ LABEL, "Filler label" });
-	window_array[1].add_item({ LABEL, "Filler label" });
-	window_array[1].add_item({ LABEL, "Filler label" });
-	window_array[1].add_item({ LABEL, "Filler label" });
-	window_array[1].add_item({ LABEL, "Filler label" });
-	window_array[1].add_item({ LABEL, "Filler label" });
-	window_array[1].add_item({ LABEL, "Filler label" });
-	window_array[1].add_item({ LABEL, "Filler label" });
-	window_array[1].add_item({ LABEL, "Filler label" });
-	window_array[1].add_item({ LABEL, "Filler label" });
+	window_array.push_back(Window(renderer, 503, 203, 200, 150, "Other window"));
+	window_array[1].add_item(renderer, { LABEL, "Wow a label." });
+	window_array[1].add_item(renderer, { LABEL, "Looooooooooooooooooooooooooooooooong ass label." });
+	window_array[1].add_item(renderer, { LABEL, "Filler label" });
+	window_array[1].add_item(renderer, { LABEL, "Filler label" });
+	window_array[1].add_item(renderer, { LABEL, "Filler label" });
+	window_array[1].add_item(renderer, { LABEL, "Filler label" });
+	window_array[1].add_item(renderer, { LABEL, "Filler label" });
+	window_array[1].add_item(renderer, { LABEL, "Filler label" });
+	window_array[1].add_item(renderer, { LABEL, "Filler label" });
+	window_array[1].add_item(renderer, { LABEL, "Filler label" });
+	window_array[1].add_item(renderer, { LABEL, "Filler label" });
+	window_array[1].add_item(renderer, { LABEL, "Filler label" });
+	window_array[1].add_item(renderer, { LABEL, "Filler label" });
+	window_array[1].add_item(renderer, { LABEL, "Filler label" });
 
     return SDL_APP_CONTINUE;
 

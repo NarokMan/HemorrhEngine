@@ -9,12 +9,30 @@
 #define TEXT_SIZE 20
 #define RAIL_HEIGHT (TEXT_SIZE + 5)
 
-Window::Window(float x, float y, float w, float h, std::string title) {
+Window::Window(SDL_Renderer* renderer, float x, float y, float w, float h, std::string title) {
 	loc_x = x;
 	loc_y = y;
 	width = w;
 	height = h;
 	title_label = title;
+	title_texture = NULL;
+
+	TTF_Font* font = TTF_OpenFont("ui/octin_spraypaint_a.ttf", TEXT_SIZE);
+	if (!font) {
+		SDL_Log(ANSI_COLOR_RED "Font couldn't be loaded, dumbass: %s" ANSI_COLOR_RESET, SDL_GetError());
+		return;
+	}
+
+	SDL_Surface* temp_surface = TTF_RenderText_Blended(font, title_label.c_str(), title_label.size(), { 255, 255, 255, 255 });
+	title_texture = SDL_CreateTextureFromSurface(renderer, temp_surface);
+	SDL_DestroySurface(temp_surface);
+
+	SDL_GetTextureSize(title_texture, &title_width, &title_height);
+
+	SDL_Log(ANSI_COLOR_GREEN "New '%s' window opened!" ANSI_COLOR_RESET, title_label.c_str());
+
+	TTF_CloseFont(font);
+
 }
 
 void Window::draw(SDL_Renderer* renderer) {
@@ -46,20 +64,8 @@ void Window::draw(SDL_Renderer* renderer) {
 		return;
 	}
 
-	SDL_Surface* temp_surface;
-	SDL_Texture* temp_texture;
-	float text_x, text_y, text_w, text_h;
-	SDL_FRect text_box;
-
-	temp_surface = TTF_RenderText_Blended(font, title_label.c_str(), title_label.size(), text_color);
-	temp_texture = SDL_CreateTextureFromSurface(renderer, temp_surface);
-	SDL_GetTextureSize(temp_texture, &text_w, &text_h);
-	text_x = loc_x;
-	text_y = loc_y;
-	text_box = { text_x, text_y, text_w, text_h };
-	SDL_RenderTexture(renderer, temp_texture, NULL, &text_box);
-	SDL_DestroySurface(temp_surface);
-	SDL_DestroyTexture(temp_texture);
+	SDL_FRect text_box = { loc_x, loc_y, title_width, title_height };
+	SDL_RenderTexture(renderer, title_texture, NULL, &text_box);
 
 	for (int i = 0; i < items.size(); i++) { // Going thru window items and drawing them
 
@@ -67,25 +73,8 @@ void Window::draw(SDL_Renderer* renderer) {
 
 		case LABEL:
 
-			// Generate the label texture and find its size
-			temp_surface = TTF_RenderText_Blended(font, items[i].data.c_str(), items[i].data.size(), text_color);
-			temp_texture = SDL_CreateTextureFromSurface(renderer, temp_surface);
-			SDL_GetTextureSize(temp_texture, &text_w, &text_h);
-
-			if (width < text_w) { // If text is wider than the window, resize the winodw
-				width = text_w + 10;
-			}
-
-			if (height < RAIL_HEIGHT + TEXT_SIZE * (i + 1)) { // If text is taller than the window, resize the window
-				height = RAIL_HEIGHT + TEXT_SIZE * (i + 1) + 10;
-			}
-
-			text_x = loc_x;
-			text_y = loc_y + RAIL_HEIGHT + i * TEXT_SIZE;
-			text_box = { text_x, text_y, text_w, text_h };
-			SDL_RenderTexture(renderer, temp_texture, NULL, &text_box);
-			SDL_DestroySurface(temp_surface);
-			SDL_DestroyTexture(temp_texture);
+			text_box = { loc_x, loc_y + RAIL_HEIGHT + i * TEXT_SIZE, items[i].texture_width, items[i].texture_height };
+			SDL_RenderTexture(renderer, items[i].texture, NULL, &text_box);
 			break;
 
 		}
@@ -96,5 +85,45 @@ void Window::draw(SDL_Renderer* renderer) {
 
 }
 
-void Window::add_item(window_item item) { items.push_back(item); }
+void Window::add_item(SDL_Renderer* renderer, window_item item) { 
+	
+	switch (item.item_type) {
+	case LABEL:
+
+		SDL_Color text_color = { 255, 255, 255, 255 };
+		TTF_Font* font = TTF_OpenFont("ui/octin_spraypaint_a.ttf", TEXT_SIZE);
+		if (!font) {
+			SDL_Log(ANSI_COLOR_RED "Font couldn't be loaded, dumbass: %s" ANSI_COLOR_RESET, SDL_GetError());
+			return;
+		}
+		SDL_Surface* temp_surface = TTF_RenderText_Blended(font, item.data.c_str(), item.data.size(), text_color);
+		item.texture = SDL_CreateTextureFromSurface(renderer, temp_surface);
+		if (item.texture == NULL) {
+			SDL_Log(ANSI_COLOR_RED "Texture couldn't be created, dumbass: %s" ANSI_COLOR_RESET, SDL_GetError());
+			return;
+		}
+
+		SDL_DestroySurface(temp_surface);
+
+		SDL_GetTextureSize(item.texture, &item.texture_width, &item.texture_height);
+
+		TTF_CloseFont(font);
+
+		items.push_back(item); // Add finished item to item list
+		SDL_Log(ANSI_COLOR_GREEN "New label item added to '%s' window!" ANSI_COLOR_RESET, title_label.c_str());
+
+		if (width < item.texture_width) { // If text is wider than the window, resize the winodw
+			width = item.texture_width + 10;
+		}
+
+		if (height < RAIL_HEIGHT + TEXT_SIZE * (items.size())) { // If text goes beyond the window, resize the window
+			height = RAIL_HEIGHT + TEXT_SIZE * (items.size()) + 10;
+		}
+
+		break;
+
+	}
+
+}
+
 void Window::resize(float new_width, float new_height) { width = new_width; height = new_height; }
