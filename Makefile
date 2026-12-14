@@ -1,2 +1,9 @@
+main:
+	g++ main.cpp Window.o -o editor `pkg-config --cflags --libs sdl3` -lSDL3_image -lSDL3_ttf -lSDL3_mixer -lm
+window:
+	g++ -c Window.cpp
+clean:
+	rm *.o
 all:
-	g++ main.cpp -o editor `pkg-config --cflags --libs sdl3` -lSDL3_image -lSDL3_ttf -lSDL3_mixer -lm
+	g++ -c Window.cpp
+	g++ main.cpp Window.o -o editor `pkg-config --cflags --libs sdl3` -lSDL3_image -lSDL3_ttf -lSDL3_mixer -lm
