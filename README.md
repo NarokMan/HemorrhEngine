@@ -2,7 +2,9 @@ The editor designed to help make my new hockey game project.
 
 Version 1.0 - Pretty much at MVP with the editor, most of the work is on the game executable now
 
-8/6/2026
+Actively working on: Window system. Would like to make windows' size scale to their contents.
+
+12/14/2026
 
 CURRENT FEATURES:
 - Grid workspace
@@ -34,6 +36,8 @@ CURRENT FEATURES:
   - Running maps
  
 PLANNED FEATURES:
+- Window GUI System
 - Moving objects with keyframes
 - Hockey AI
 - Enemy animation and AI
+- Other trigger types
