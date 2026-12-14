@@ -16,6 +16,8 @@ Window::Window(SDL_Renderer* renderer, float x, float y, float w, float h, std::
 	height = h;
 	title_label = title;
 	title_texture = NULL;
+	
+	grabbed = 0;
 
 	TTF_Font* font = TTF_OpenFont("ui/octin_spraypaint_a.ttf", TEXT_SIZE);
 	if (!font) {
