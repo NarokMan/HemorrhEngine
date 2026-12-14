@@ -826,6 +826,9 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 	window_array[0].add_item({ LABEL, "This is a label." });
 	window_array[0].add_item({ LABEL, "This is another label." });
 	window_array[0].add_item({ LABEL, "This is the last label." });
+	
+	window_array.push_back(Window(503, 203, 200, 150, "Other window"));
+	window_array[1].add_item({ LABEL, "Wow a label." });
 
     return SDL_APP_CONTINUE;
 

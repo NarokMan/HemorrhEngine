@@ -18,6 +18,7 @@ Window::Window(float x, float y, float w, float h, std::string title) {
 
 void Window::draw(SDL_Renderer* renderer) {
 
+	// Rendering both rectangles twice, so that floating-point bs doesn't happen
 	SDL_FRect rail_rect = { loc_x, loc_y, width, RAIL_HEIGHT };
 	SDL_FRect reverse_rail_rect = { loc_x + width, loc_y + RAIL_HEIGHT, -width, -RAIL_HEIGHT};
 	SDL_FRect window_rect = { loc_x, loc_y, width, height };
@@ -27,9 +28,7 @@ void Window::draw(SDL_Renderer* renderer) {
 		
 		SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
 		SDL_RenderFillRect(renderer, &window_rect);
-		SDL_RenderFillRect(renderer, &reverse_window_rect);
 		SDL_RenderFillRect(renderer, &rail_rect);
-		SDL_RenderFillRect(renderer, &reverse_rail_rect);
 
 		SDL_SetRenderDrawColor(renderer, 255, 0, 0, SDL_ALPHA_OPAQUE);
 		SDL_RenderRect(renderer, &window_rect);
@@ -81,6 +80,8 @@ void Window::draw(SDL_Renderer* renderer) {
 		}
 
 	}
+	
+	TTF_CloseFont(font);
 
 }
 
