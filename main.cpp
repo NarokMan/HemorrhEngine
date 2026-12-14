@@ -9,6 +9,7 @@
 #include <string>
 #include <optional>
 #include <cmath>
+#include "Window.h"
 
 #define TARGET_FPS 30
 
@@ -18,6 +19,10 @@
 
 #define WINDOW_WIDTH 1600
 #define WINDOW_HEIGHT 900
+
+#define LITERAL_WINDOW_WIDTH 1280
+#define LITERAL_WINDOW_HEIGHT 720
+
 #define GRID_UPPER_MARGIN 50
 #define GRID_LEFT_MARGIN 100
 
@@ -93,6 +98,8 @@ struct map_data {
 	std::vector<struct texture_box> texture_boxes;
 	
 };
+
+Window gui_window(203, 203, 200, 150);
 
 // Helps with displaying coordinates correctly when zooming out or in
 int world_to_screen(float world_x, float camera_x, float zoom, float screen_center_x) {
@@ -734,7 +741,7 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
     }
 
     // Create window
-    if (!SDL_CreateWindowAndRenderer("Hemorrhengine", 1280, 720, SDL_WINDOW_INPUT_FOCUS, &window, &renderer)) {
+    if (!SDL_CreateWindowAndRenderer("Hemorrhengine", LITERAL_WINDOW_WIDTH, LITERAL_WINDOW_HEIGHT, SDL_WINDOW_INPUT_FOCUS, &window, &renderer)) {
         SDL_Log(ANSI_COLOR_RED "Couldn't create window/renderer: %s" ANSI_COLOR_RESET, SDL_GetError());
         return SDL_APP_FAILURE;
     }
@@ -1620,6 +1627,8 @@ SDL_AppResult SDL_AppIterate(void* appstate)
 		SDL_FRect active_button_rect = ui_buttons[active_tool].rect;
         SDL_RenderRect(renderer, &active_button_rect);
     }
+
+	gui_window.draw(renderer);
 
     SDL_RenderPresent(renderer);
 
