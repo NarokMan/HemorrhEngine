@@ -9,6 +9,7 @@
 #include <string>
 #include <optional>
 #include <cmath>
+#include <algorithm>
 #include "Window.h"
 
 #define TARGET_FPS 30
