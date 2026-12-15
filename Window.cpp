@@ -9,15 +9,16 @@
 #define TEXT_SIZE 20
 #define RAIL_HEIGHT (TEXT_SIZE + 5)
 
-Window::Window(SDL_Renderer* renderer, float x, float y, float w, float h, std::string title) {
+Window::Window(SDL_Renderer* renderer, float x, float y, float w, float h, window_item rail_item, int window_id) {
 	loc_x = x;
 	loc_y = y;
 	width = w;
 	height = h;
-	title_label = title;
-	title_texture = NULL;
-	
+	id = window_id;
 	grabbed = 0;
+	title_item = rail_item;
+
+	std::string title_label = title_item.data;
 
 	TTF_Font* font = TTF_OpenFont("ui/octin_spraypaint_a.ttf", TEXT_SIZE);
 	if (!font) {
@@ -26,10 +27,10 @@ Window::Window(SDL_Renderer* renderer, float x, float y, float w, float h, std::
 	}
 
 	SDL_Surface* temp_surface = TTF_RenderText_Blended(font, title_label.c_str(), title_label.size(), { 255, 255, 255, 255 });
-	title_texture = SDL_CreateTextureFromSurface(renderer, temp_surface);
+	title_item.texture = SDL_CreateTextureFromSurface(renderer, temp_surface);
 	SDL_DestroySurface(temp_surface);
 
-	SDL_GetTextureSize(title_texture, &title_width, &title_height);
+	SDL_GetTextureSize(title_item.texture, &title_item.texture_width, &title_item.texture_height);
 
 	SDL_Log(ANSI_COLOR_GREEN "New '%s' window opened!" ANSI_COLOR_RESET, title_label.c_str());
 
@@ -66,8 +67,8 @@ void Window::draw(SDL_Renderer* renderer) {
 		return;
 	}
 
-	SDL_FRect text_box = { loc_x, loc_y, title_width, title_height };
-	SDL_RenderTexture(renderer, title_texture, NULL, &text_box);
+	SDL_FRect text_box = { loc_x, loc_y, title_item.texture_width, title_item.texture_height };
+	SDL_RenderTexture(renderer, title_item.texture, NULL, &text_box);
 
 	for (int i = 0; i < items.size(); i++) { // Going thru window items and drawing them
 
@@ -112,7 +113,7 @@ void Window::add_item(SDL_Renderer* renderer, window_item item) {
 		TTF_CloseFont(font);
 
 		items.push_back(item); // Add finished item to item list
-		SDL_Log(ANSI_COLOR_GREEN "New label item added to '%s' window!" ANSI_COLOR_RESET, title_label.c_str());
+		SDL_Log(ANSI_COLOR_GREEN "New label item added to '%s' window!" ANSI_COLOR_RESET, title_item.data.c_str());
 
 		if (width < item.texture_width) { // If text is wider than the window, resize the winodw
 			width = item.texture_width + 10;
@@ -139,7 +140,7 @@ void Window::grab(float mouse_x, float mouse_y) {
 	grabbed = 1;
 	grabbed_offset_x = mouse_x - loc_x;
 	grabbed_offset_y = mouse_y - loc_y;
-	SDL_Log(ANSI_COLOR_GREEN "Guards! Seize window '%s'!" ANSI_COLOR_RESET, title_label.c_str());
+	SDL_Log(ANSI_COLOR_GREEN "Guards! Seize window '%s'. ID: %d!" ANSI_COLOR_RESET, title_item.data.c_str(), id);
 }
 void Window::release() { 
 	grabbed = 0;

@@ -24,7 +24,7 @@ class Window
 
 public:
 
-	Window(SDL_Renderer* renderer, float x, float y, float w, float h, std::string title);
+	Window(SDL_Renderer* renderer, float x, float y, float w, float h, window_item title_item, int window_id);
 	void add_item(SDL_Renderer* renderer, window_item item);
 	void draw(SDL_Renderer* renderer);
 	void repos(float new_x, float new_y);
@@ -46,15 +46,14 @@ public:
 	float grabbed_offset_x;
 	float grabbed_offset_y;
 
+	int id;
+
 private:
 
 	float loc_x, loc_y;
 	float width, height;
 
-	std::string title_label;
-	SDL_Texture* title_texture;
-	float title_width;
-	float title_height;
+	window_item title_item;
 
 	int grabbed;
 
