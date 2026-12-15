@@ -60,6 +60,11 @@ public:
 
 private:
 
+	void draw_outline(SDL_Renderer* renderer);
+	void draw_item(SDL_Renderer* renderer, window_item item, float x, float y);
+	void draw_label(SDL_Renderer* renderer, window_item item, float x, float y);
+	void draw_button(SDL_Renderer* renderer, window_item item, float x, float y);
+
 	float loc_x, loc_y;
 	float width, height;
 

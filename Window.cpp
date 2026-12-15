@@ -79,87 +79,12 @@ Window::Window(SDL_Renderer* renderer, float x, float y, float w, float h, windo
 
 void Window::draw(SDL_Renderer* renderer) {
 
-	// Rendering both rectangles twice, so that floating-point bs doesn't happen
-	SDL_FRect rail_rect = { loc_x, loc_y, width, RAIL_HEIGHT };
-	SDL_FRect reverse_rail_rect = { loc_x + width, loc_y + RAIL_HEIGHT, -width, -RAIL_HEIGHT};
-	SDL_FRect window_rect = { loc_x, loc_y, width, height };
-	SDL_FRect reverse_window_rect = { loc_x + width, loc_y + height, -width, -height};
+	draw_outline(renderer);
+	draw_item(renderer, title_item, loc_x, loc_y);
+	draw_item(renderer, close_item, loc_x + width - close_item.texture_width, loc_y);
 
-	if (height > 50) {
-		
-		SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
-		SDL_RenderFillRect(renderer, &window_rect);
-		SDL_RenderFillRect(renderer, &rail_rect);
-
-		SDL_SetRenderDrawColor(renderer, 255, 0, 0, SDL_ALPHA_OPAQUE);
-		SDL_RenderRect(renderer, &window_rect);
-		SDL_RenderRect(renderer, &reverse_window_rect);
-		SDL_RenderRect(renderer, &rail_rect);
-		SDL_RenderRect(renderer, &reverse_rail_rect);
-	}
-
-	// Loading font
-	SDL_Color text_color = { 255, 255, 255, 255 };
-	TTF_Font* font = TTF_OpenFont("ui/octin_spraypaint_a.ttf", TEXT_SIZE);
-	if (!font) {
-		SDL_Log(ANSI_COLOR_RED "Font couldn't be loaded, dumbass: %s" ANSI_COLOR_RESET, SDL_GetError());
-		return;
-	}
-
-	SDL_FRect text_box;
-
-	switch (title_item.item_type) { // Draw whatever the title_item is
-		case LABEL:
-			text_box = { loc_x, loc_y, title_item.texture_width, title_item.texture_height };
-			SDL_RenderTexture(renderer, title_item.texture, NULL, &text_box);
-			break;
-		case BUTTON:
-			text_box = { loc_x, loc_y, title_item.texture_width, title_item.texture_height };
-			SDL_SetRenderDrawColor(renderer, 255, 0, 0, SDL_ALPHA_OPAQUE);
-			SDL_RenderFillRect(renderer, &text_box);
-			SDL_RenderTexture(renderer, title_item.texture, NULL, &text_box);
-			break;
-	}
-
-	switch (close_item.item_type) {	// Draw watever the close_item is
-		case LABEL:
-			text_box = { loc_x + width - close_item.texture_width - 10, loc_y, close_item.texture_width, close_item.texture_height };
-			SDL_RenderTexture(renderer, close_item.texture, NULL, &text_box);
-			break;
-		
-		case BUTTON:
-			text_box = { loc_x + width - close_item.texture_width, loc_y, close_item.texture_width, close_item.texture_height };
-			SDL_SetRenderDrawColor(renderer, 255, 0, 0, SDL_ALPHA_OPAQUE);
-			SDL_RenderFillRect(renderer, &text_box);
-			SDL_RenderTexture(renderer, close_item.texture, NULL, &text_box);
-			break;
-	}
-
-	for (int i = 0; i < items.size(); i++) { // Going thru window items and drawing them
-
-		switch (items[i].item_type) {
-
-		case LABEL:
-			text_box = { loc_x, loc_y + RAIL_HEIGHT + i * TEXT_SIZE, items[i].texture_width, items[i].texture_height };
-			SDL_RenderTexture(renderer, items[i].texture, NULL, &text_box);
-			break;
-
-		case BUTTON:
-			text_box = { loc_x, loc_y + RAIL_HEIGHT + i * TEXT_SIZE, items[i].texture_width, items[i].texture_height};
-			SDL_SetRenderDrawColor(renderer, 255, 0, 0, SDL_ALPHA_OPAQUE);
-			SDL_RenderFillRect(renderer, &text_box);
-
-			SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
-			SDL_RenderRect(renderer, &text_box);
-
-			SDL_RenderTexture(renderer, items[i].texture, NULL, &text_box);
-			break;
-
-		}
-
-	}
-	
-	TTF_CloseFont(font);
+	for (int i = 0; i < items.size(); i++) // Going thru window items and drawing them
+		draw_item(renderer, items[i], loc_x, loc_y + RAIL_HEIGHT + i * TEXT_SIZE);
 
 }
 
@@ -219,6 +144,47 @@ void Window::add_item(SDL_Renderer* renderer, window_item item) {
 
 	}
 
+}
+
+void Window::draw_outline(SDL_Renderer* renderer) {
+
+	SDL_FRect rail_rect = { loc_x, loc_y, width, RAIL_HEIGHT };
+	SDL_FRect reverse_rail_rect = { loc_x + width, loc_y + RAIL_HEIGHT, -width, -RAIL_HEIGHT };
+	SDL_FRect window_rect = { loc_x, loc_y, width, height };
+	SDL_FRect reverse_window_rect = { loc_x + width, loc_y + height, -width, -height };
+
+	SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
+	SDL_RenderFillRect(renderer, &window_rect);
+	SDL_RenderFillRect(renderer, &rail_rect);
+
+	SDL_SetRenderDrawColor(renderer, 255, 0, 0, SDL_ALPHA_OPAQUE);
+	SDL_RenderRect(renderer, &window_rect);
+	SDL_RenderRect(renderer, &reverse_window_rect);
+	SDL_RenderRect(renderer, &rail_rect);
+	SDL_RenderRect(renderer, &reverse_rail_rect);
+
+}
+void Window::draw_item(SDL_Renderer* renderer, window_item item, float x, float y) {
+	switch (item.item_type) {
+	case LABEL:
+		draw_label(renderer, item, x, y);
+		break;
+	case BUTTON:
+		draw_button(renderer, item, x, y);
+		break;
+	}
+}
+void Window::draw_label(SDL_Renderer* renderer, window_item item, float x, float y) {
+	SDL_FRect label_box = { x, y, item.texture_width, item.texture_height };
+	SDL_RenderTexture(renderer, item.texture, NULL, &label_box);
+}
+void Window::draw_button(SDL_Renderer* renderer, window_item item, float x, float y) {
+	SDL_FRect button_box = { x, y, item.texture_width, item.texture_height };
+	SDL_SetRenderDrawColor(renderer, 255, 0, 0, SDL_ALPHA_OPAQUE);
+	SDL_RenderFillRect(renderer, &button_box);
+	SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
+	SDL_RenderRect(renderer, &button_box);
+	SDL_RenderTexture(renderer, item.texture, NULL, &button_box);
 }
 
 void Window::repos(float new_x, float new_y) { loc_x = new_x; loc_y = new_y; }
