@@ -129,8 +129,11 @@ void Window::add_item(SDL_Renderer* renderer, window_item item) {
 }
 
 void Window::repos(float new_x, float new_y) { loc_x = new_x; loc_y = new_y; }
-bool Window::is_mouse_over(float mouse_x, float mouse_y) { // check if the mouse is over this window
+bool Window::is_mouse_over_rail(float mouse_x, float mouse_y) { // check if the mouse is over this window's rail
 	return mouse_x >= loc_x && mouse_x <= loc_x + width && mouse_y >= loc_y && mouse_y <= loc_y + RAIL_HEIGHT;
+}
+bool Window::is_mouse_over_window(float mouse_x, float mouse_y) { // check if the mouse is over this window's body
+	return mouse_x >= loc_x && mouse_x <= loc_x + width && mouse_y >= loc_y + RAIL_HEIGHT && mouse_y <= loc_y + height;
 }
 void Window::grab(float mouse_x, float mouse_y) {
 	grabbed = 1;
@@ -142,3 +145,11 @@ void Window::release() {
 	grabbed = 0;
 	SDL_Log(ANSI_COLOR_GREEN "Release him!" ANSI_COLOR_RESET);
 }
+float Window::get_loc_x() { return loc_x; }
+float Window::get_loc_y() { return loc_y; }
+void Window::set_loc_x(float new_x) { loc_x = new_x; }
+void Window::set_loc_y(float new_y) { loc_y = new_y; }
+float Window::get_width() { return width; }
+float Window::get_height() { return height; }
+
+bool Window::is_grabbed() { return grabbed; }

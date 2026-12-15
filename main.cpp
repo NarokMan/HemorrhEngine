@@ -1364,9 +1364,13 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* event)
 		if (event->button.button == SDL_BUTTON_LEFT) {
 
 			for (int i = 0; i < window_array.size(); i++) {
-				if (window_array[i].is_mouse_over(mouse_x, mouse_y) && !holding_a_window && !window_array[i].is_grabbed()) {
+				if (window_array[i].is_mouse_over_rail(mouse_x, mouse_y) && !holding_a_window && !window_array[i].is_grabbed()) {
 					window_array[i].grab(mouse_x, mouse_y);
 					holding_a_window = true;
+					std::rotate(window_array.begin() + i, window_array.begin() + i + 1, window_array.end()); // bring the grabbed window to the front
+				}
+				else if (window_array[i].is_mouse_over_window(mouse_x, mouse_y)) {
+					std::rotate(window_array.begin() + i, window_array.begin() + i + 1, window_array.end()); // bring the clicked window to the front
 				}
 			}
 
@@ -1379,7 +1383,22 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* event)
 
 		for (int i = 0; i < window_array.size(); i++) {
 			if (window_array[i].is_grabbed()) {
+
 				window_array[i].repos(mouse_x - window_array[i].grabbed_offset_x, mouse_y - window_array[i].grabbed_offset_y);
+
+				if (window_array[i].get_loc_x() < 0) {
+					window_array[i].set_loc_x(0);
+				}
+				if (window_array[i].get_loc_y() < 0) {
+					window_array[i].set_loc_y(0);
+				}
+				if (window_array[i].get_loc_x() + window_array[i].get_width() > WINDOW_WIDTH) {
+					window_array[i].set_loc_x(WINDOW_WIDTH - window_array[i].get_width());
+				}
+				if (window_array[i].get_loc_y() + window_array[i].get_height() > WINDOW_HEIGHT) {
+					window_array[i].set_loc_y(WINDOW_HEIGHT - window_array[i].get_height());
+				}
+
 			}
 		}
 
