@@ -5,7 +5,14 @@
 
 enum window_item_type {
 
-	LABEL = 1
+	LABEL = 1,
+	BUTTON = 2
+
+};
+
+enum button_action {
+
+	CLOSE_WINDOW = 1
 
 };
 
@@ -13,6 +20,9 @@ struct window_item {
 
 	window_item_type item_type;
 	std::string	data;
+	
+	button_action action; // only used if item_type is BUTTON
+	
 	SDL_Texture* texture;
 	float texture_width;
 	float texture_height;
@@ -24,7 +34,7 @@ class Window
 
 public:
 
-	Window(SDL_Renderer* renderer, float x, float y, float w, float h, window_item title_item, int window_id);
+	Window(SDL_Renderer* renderer, float x, float y, float w, float h, window_item rail_item1, window_item rail_item2, int window_id);
 	void add_item(SDL_Renderer* renderer, window_item item);
 	void draw(SDL_Renderer* renderer);
 	void repos(float new_x, float new_y);
@@ -54,6 +64,7 @@ private:
 	float width, height;
 
 	window_item title_item;
+	window_item close_item;
 
 	int grabbed;
 
