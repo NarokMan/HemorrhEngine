@@ -880,15 +880,7 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* event)
 			float snapped_mouse_x = screen_to_world(mouse_x, camera_x, zoom_scale, zoom_center_x) - fmod(screen_to_world(mouse_x, camera_x, zoom_scale, zoom_center_x), 10.0f);
 			float snapped_mouse_y = screen_to_world(mouse_y, camera_y, zoom_scale, zoom_center_y) - fmod(screen_to_world(mouse_y, camera_y, zoom_scale, zoom_center_y), 10.0f);
 			
-			for (int i = 0; i < ui_buttons.size(); i++) {
-				if (mouse_x >= ui_buttons[i].rect.x && mouse_x <= ui_buttons[i].rect.x + ui_buttons[i].rect.w &&
-					mouse_y >= ui_buttons[i].rect.y && mouse_y <= ui_buttons[i].rect.y + ui_buttons[i].rect.h) {
-					active_tool = i;
-					SDL_Log("Clicked button %d of %d", i, ui_buttons.size() - 1);
-					break;
-				}
-			}
-			
+			// release window and skip everything else if holding a window
 			if (holding_a_window) {
 				for (int i = 0; i < window_array.size(); i++) {
 					if (window_array[i].is_grabbed()) {
@@ -896,6 +888,27 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* event)
 					}
 				}
 				holding_a_window = false;
+				break;
+			}
+
+			// If a window is covering a button that would have been clicked, don't click the button
+			bool window_clicked = false;
+			for (int i = 0; i < window_array.size(); i++) {
+				if (window_array[i].is_mouse_over_window(mouse_x, mouse_y) || window_array[i].is_mouse_over_rail(mouse_x, mouse_y)) {
+					window_clicked = true;
+				}
+			}
+			if (window_clicked) {
+				break;
+			}
+
+			for (int i = 0; i < ui_buttons.size(); i++) {
+				if (mouse_x >= ui_buttons[i].rect.x && mouse_x <= ui_buttons[i].rect.x + ui_buttons[i].rect.w &&
+					mouse_y >= ui_buttons[i].rect.y && mouse_y <= ui_buttons[i].rect.y + ui_buttons[i].rect.h) {
+					active_tool = i;
+					SDL_Log("Clicked button %d of %d", i, ui_buttons.size() - 1);
+					break;
+				}
 			}
 
             if (mouse_x > GRID_LEFT_MARGIN && mouse_y > GRID_UPPER_MARGIN && !(mouse_x > WINDOW_WIDTH - 120 && mouse_y > WINDOW_HEIGHT - 250) && !holding_a_window) {
