@@ -838,7 +838,7 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 	window_array[1].add_item(renderer, { LABEL, "Filler label" });
 	window_array[1].add_item(renderer, { LABEL, "Filler label" });
 	window_array[1].add_item(renderer, { LABEL, "Filler label" });
-	window_array[1].add_item(renderer, { LABEL, "Filler label" });
+	window_array[1].add_item(renderer, { ENTRY, "Filler label", APPLY});
 	window_array[1].add_item(renderer, { LABEL, "Filler label" });
 	window_array[1].add_item(renderer, { LABEL, "Filler label" });
 	window_array[1].add_item(renderer, { LABEL, "Filler label" });

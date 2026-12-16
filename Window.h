@@ -6,13 +6,15 @@
 enum window_item_type {
 
 	LABEL = 1,
-	BUTTON = 2
+	BUTTON = 2,
+	ENTRY = 3
 
 };
 
 enum button_action {
 
-	CLOSE_WINDOW = 1
+	CLOSE_WINDOW = 1,
+	APPLY = 2
 
 };
 
@@ -37,7 +39,7 @@ class Window
 
 public:
 
-	Window(SDL_Renderer* renderer, float x, float h, window_item rail_item1, window_item rail_item2, int window_id);
+	Window(SDL_Renderer* renderer, float x, float y, window_item rail_item1, window_item rail_item2, int window_id);
 	void add_item(SDL_Renderer* renderer, window_item item);
 	void draw(SDL_Renderer* renderer);
 	void repos(float new_x, float new_y);
@@ -57,6 +59,7 @@ public:
 	void set_loc_x(float new_x);
 	void set_loc_y(float new_y);
 
+	void update_entry_texture(SDL_Renderer* renderer, int item_index);
 	void update_item_coordinates();
 	void perform_button_action(int item_index);
 
@@ -79,6 +82,7 @@ private:
 	void draw_item(SDL_Renderer* renderer, window_item item, float x, float y);
 	void draw_label(SDL_Renderer* renderer, window_item item, float x, float y);
 	void draw_button(SDL_Renderer* renderer, window_item item, float x, float y);
+	void draw_entry(SDL_Renderer* renderer, window_item item, float x, float y);
 
 	float loc_x, loc_y;
 	float width, height;

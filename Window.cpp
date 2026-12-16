@@ -140,6 +140,14 @@ void Window::add_item(SDL_Renderer* renderer, window_item item) {
 		SDL_GetTextureSize(item.texture, &item.texture_width, &item.texture_height);
 
 		break;
+		
+	case ENTRY:
+		
+		SDL_Surface* temp_surface = TTF_RenderText_Blended(font, item.data.c_str(), item.data.size(), { 0, 0, 0, 255 });
+		item.texture = SDL_CreateTextureFromSurface(renderer, temp_surface);
+		SDL_GetTextureSize(item.texture, &item.texture_width, &item.texture_height);
+		
+		break;
 
 	}
 
@@ -187,6 +195,9 @@ void Window::draw_item(SDL_Renderer* renderer, window_item item, float x, float 
 	case BUTTON:
 		draw_button(renderer, item, x, y);
 		break;
+	case ENTRY:
+		draw_entry(renderer, item, x, y);
+		break;
 	}
 }
 void Window::draw_label(SDL_Renderer* renderer, window_item item, float x, float y) {
@@ -198,6 +209,34 @@ void Window::draw_button(SDL_Renderer* renderer, window_item item, float x, floa
 	SDL_SetRenderDrawColor(renderer, 255, 0, 0, SDL_ALPHA_OPAQUE);
 	SDL_RenderFillRect(renderer, &button_box);
 	SDL_RenderTexture(renderer, item.texture, NULL, &button_box);
+}
+void Window::draw_entry(SDL_Renderer* renderer, window_item item, float x, float y) {
+	
+	// draw entry background
+	SDL_FRect entry_box = {x, y, item.texture_width, item.texture_height};
+	SDL_SetRenderDrawColor(renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
+	SDL_RenderFillRect(renderer, &entry_box);
+	
+	SDL_FRect entry_content_box = {x, y, item.texture_width, item.texture_height};
+	SDL_RenderTexture(renderer, item.texture, NULL, &entry_content_box);
+	
+}
+
+void Window::update_entry_texture(SDL_Renderer* renderer, int item_index) {
+	
+	SDL_Color text_color = { 255, 255, 255, 255 };
+	TTF_Font* font = TTF_OpenFont("ui/octin_spraypaint_a.ttf", TEXT_SIZE);
+	if (!font) {
+		SDL_Log(ANSI_COLOR_RED "Font couldn't be loaded, dumbass: %s" ANSI_COLOR_RESET, SDL_GetError());
+		return;
+	}
+	
+	SDL_Surface* temp_surface = TTF_RenderText_Blended(font, items[item_index].data.c_str(), items[item_index].data.size(), { 0, 0, 0, 255 });
+	items[item_index].texture = SDL_CreateTextureFromSurface(renderer, temp_surface);
+	SDL_GetTextureSize(items[item_index].texture, &items[item_index].texture_width, &items[item_index].texture_height);
+	
+	TTF_CloseFont(font);
+	
 }
 
 void Window::repos(float new_x, float new_y) { loc_x = new_x; loc_y = new_y; }
