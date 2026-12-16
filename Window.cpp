@@ -8,6 +8,7 @@
 
 #define TEXT_SIZE 20
 #define RAIL_HEIGHT (TEXT_SIZE + 5)
+#define LINE_SPACING 2
 
 Window::Window(SDL_Renderer* renderer, float x, float y, window_item rail_item1, window_item rail_item2, int window_id) {
 	loc_x = x;
@@ -93,7 +94,7 @@ void Window::draw(SDL_Renderer* renderer) {
 	float cumulative_y = loc_y;
 	for (int i = 0; i < items.size(); i++) { // Going thru window items and drawing them
 		draw_item(renderer, items[i], loc_x, cumulative_y + RAIL_HEIGHT);
-		cumulative_y += items[i].texture_height + 2;
+		cumulative_y += items[i].texture_height + LINE_SPACING;
 	}
 
 }
@@ -245,7 +246,7 @@ void Window::update_item_coordinates() {
 	for (int i = 0; i < items.size(); i++) {
 		items[i].pos_x = loc_x;
 		items[i].pos_y = cumulative_y + RAIL_HEIGHT;
-		cumulative_y += items[i].texture_height + 2;
+		cumulative_y += items[i].texture_height + LINE_SPACING;
 	}
 
 	if (height != cumulative_y - loc_y + RAIL_HEIGHT)
