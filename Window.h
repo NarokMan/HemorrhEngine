@@ -37,7 +37,7 @@ class Window
 
 public:
 
-	Window(SDL_Renderer* renderer, float x, float y, float w, float h, window_item rail_item1, window_item rail_item2, int window_id);
+	Window(SDL_Renderer* renderer, float x, float h, window_item rail_item1, window_item rail_item2, int window_id);
 	void add_item(SDL_Renderer* renderer, window_item item);
 	void draw(SDL_Renderer* renderer);
 	void repos(float new_x, float new_y);

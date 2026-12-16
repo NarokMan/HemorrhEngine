@@ -9,11 +9,11 @@
 #define TEXT_SIZE 20
 #define RAIL_HEIGHT (TEXT_SIZE + 5)
 
-Window::Window(SDL_Renderer* renderer, float x, float y, float w, float h, window_item rail_item1, window_item rail_item2, int window_id) {
+Window::Window(SDL_Renderer* renderer, float x, float y, window_item rail_item1, window_item rail_item2, int window_id) {
 	loc_x = x;
 	loc_y = y;
-	width = w;
-	height = h;
+	width = 50;
+	height = 50;
 	id = window_id;
 	grabbed = 0;
 	title_item = rail_item1;
@@ -93,7 +93,7 @@ void Window::draw(SDL_Renderer* renderer) {
 	float cumulative_y = loc_y;
 	for (int i = 0; i < items.size(); i++) { // Going thru window items and drawing them
 		draw_item(renderer, items[i], loc_x, cumulative_y + RAIL_HEIGHT);
-		cumulative_y += items[i].texture_height;
+		cumulative_y += items[i].texture_height + 2;
 	}
 
 }
@@ -196,8 +196,6 @@ void Window::draw_button(SDL_Renderer* renderer, window_item item, float x, floa
 	SDL_FRect button_box = { x, y, item.texture_width, item.texture_height };
 	SDL_SetRenderDrawColor(renderer, 255, 0, 0, SDL_ALPHA_OPAQUE);
 	SDL_RenderFillRect(renderer, &button_box);
-	SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
-	SDL_RenderRect(renderer, &button_box);
 	SDL_RenderTexture(renderer, item.texture, NULL, &button_box);
 }
 
@@ -247,7 +245,7 @@ void Window::update_item_coordinates() {
 	for (int i = 0; i < items.size(); i++) {
 		items[i].pos_x = loc_x;
 		items[i].pos_y = cumulative_y + RAIL_HEIGHT;
-		cumulative_y += items[i].texture_height;
+		cumulative_y += items[i].texture_height + 2;
 	}
 
 	if (height != cumulative_y - loc_y + RAIL_HEIGHT)
