@@ -830,6 +830,7 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 	window_array[0].add_item(renderer, { LABEL, "This is a label." });
 	window_array[0].add_item(renderer, { LABEL, "This is another label." });
 	window_array[0].add_item(renderer, { LABEL, "This is the last label." });
+	window_array[0].update_item_coordinates();
 	
 	window_array.push_back(Window(renderer, 503, 203, 200, 150, { LABEL, "Other window" }, { BUTTON, "CLOSE", CLOSE_WINDOW }, maximum_window_id + 1));
 	maximum_window_id++;
@@ -843,10 +844,11 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 	window_array[1].add_item(renderer, { LABEL, "Filler label" });
 	window_array[1].add_item(renderer, { LABEL, "Filler label" });
 	window_array[1].add_item(renderer, { LABEL, "Filler label" });
-	window_array[1].add_item(renderer, { BUTTON, "Filler label" });
+	window_array[1].add_item(renderer, { BUTTON, "Filler label", CLOSE_WINDOW });
 	window_array[1].add_item(renderer, { LABEL, "Filler label" });
 	window_array[1].add_item(renderer, { LABEL, "Filler label" });
 	window_array[1].add_item(renderer, { LABEL, "Filler label" });
+	window_array[1].update_item_coordinates();
 
     return SDL_APP_CONTINUE;
 
@@ -883,7 +885,7 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* event)
 			SDL_Log("Mouse released: %d, %d", mouse_x, mouse_y);
 			float snapped_mouse_x = screen_to_world(mouse_x, camera_x, zoom_scale, zoom_center_x) - fmod(screen_to_world(mouse_x, camera_x, zoom_scale, zoom_center_x), 10.0f);
 			float snapped_mouse_y = screen_to_world(mouse_y, camera_y, zoom_scale, zoom_center_y) - fmod(screen_to_world(mouse_y, camera_y, zoom_scale, zoom_center_y), 10.0f);
-			
+
 			// release window and skip everything else if holding a window
 			if (holding_a_window) {
 				for (int i = 0; i < window_array.size(); i++) {
@@ -897,10 +899,42 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* event)
 
 			// If a window is covering a button that would have been clicked, don't click the button
 			bool window_clicked = false;
-			for (int i = 0; i < window_array.size(); i++) {
-				if (window_array[i].is_mouse_over_window(mouse_x, mouse_y) || window_array[i].is_mouse_over_rail(mouse_x, mouse_y)) {
+			for (int i = window_array.size() - 1; i >= 0; i--) {
+
+				for (int j = 0; j < window_array[i].items.size(); j++) {
+				
+					if (window_array[i].items[j].item_type == BUTTON) {
+						if (window_array[i].is_mouse_over_item(mouse_x, mouse_y, j)) {
+							window_array[i].perform_button_action(j);
+							window_clicked = true;
+						}
+					}
+
+				}
+				if (window_array[i].title_item.item_type == BUTTON) {
+					if (window_array[i].is_mouse_over_item(mouse_x, mouse_y, -2)) {
+						window_array[i].perform_button_action(-2);
+						window_clicked = true;
+					}
+				}
+				if (window_array[i].close_item.item_type == BUTTON) {
+					if (window_array[i].is_mouse_over_item(mouse_x, mouse_y, -1)) {
+						window_array[i].perform_button_action(-1);
+						window_clicked = true;
+					}
+				}
+
+
+				if (window_array[i].is_mouse_over_window(mouse_x, mouse_y)) {
 					window_clicked = true;
 				}
+				if (window_array[i].is_mouse_over_rail(mouse_x, mouse_y)) {
+					window_clicked = true;
+				}
+
+				if (window_clicked)
+					break;
+
 			}
 			if (window_clicked) {
 				break;
@@ -1378,16 +1412,28 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* event)
 	case SDL_EVENT_MOUSE_BUTTON_DOWN:
 		mouse_x = event->button.x;
 		mouse_y = event->button.y;
-		if (event->button.button == SDL_BUTTON_LEFT) {
 
-			for (int i = 0; i < window_array.size(); i++) {
-				if (window_array[i].is_mouse_over_rail(mouse_x, mouse_y) && !holding_a_window && !window_array[i].is_grabbed()) {
+		if (event->button.button == SDL_BUTTON_LEFT) {
+			
+			for (int i = window_array.size() - 1; i >= 0; i--) {
+
+				if (window_array[i].is_mouse_over_item(mouse_x, mouse_y, -2) && window_array[i].title_item.item_type == BUTTON) { // if the user clicked down on the title item and it's a button
+					std::rotate(window_array.begin() + i, window_array.begin() + i + 1, window_array.end()); // bring the clicked window to the front
+					break;
+				}
+				else if (window_array[i].is_mouse_over_item(mouse_x, mouse_y, -1) && window_array[i].close_item.item_type == BUTTON) { // if the user clicked down on the close item and it's a button
+					std::rotate(window_array.begin() + i, window_array.begin() + i + 1, window_array.end()); // bring the clicked window to the front
+					break;
+				}
+				else if (window_array[i].is_mouse_over_rail(mouse_x, mouse_y) && !holding_a_window && !window_array[i].is_grabbed()) {
 					window_array[i].grab(mouse_x, mouse_y);
 					holding_a_window = true;
 					std::rotate(window_array.begin() + i, window_array.begin() + i + 1, window_array.end()); // bring the grabbed window to the front
+					break;
 				}
 				else if (window_array[i].is_mouse_over_window(mouse_x, mouse_y)) {
 					std::rotate(window_array.begin() + i, window_array.begin() + i + 1, window_array.end()); // bring the clicked window to the front
+					break;
 				}
 			}
 
@@ -1724,6 +1770,13 @@ SDL_AppResult SDL_AppIterate(void* appstate)
     }
 
 	for (int i = 0; i < window_array.size(); i++) {
+		if (window_array[i].ready_to_close) {
+			window_array.erase(window_array.begin() + i);
+			break;
+		}
+	}
+
+	for (int i = 0; i < window_array.size(); i++) { // draw da windows
 		window_array[i].draw(renderer);
 	}
 

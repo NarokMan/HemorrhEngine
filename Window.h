@@ -24,6 +24,9 @@ struct window_item {
 	button_action action; // only used if item_type is BUTTON
 	
 	SDL_Texture* texture;
+
+	float pos_x;
+	float pos_y;
 	float texture_width;
 	float texture_height;
 
@@ -39,8 +42,9 @@ public:
 	void draw(SDL_Renderer* renderer);
 	void repos(float new_x, float new_y);
 
-	bool is_mouse_over_rail(float mouse_x, float mouse_y);
 	bool is_mouse_over_window(float mouse_x, float mouse_y);
+	bool is_mouse_over_rail(float mouse_x, float mouse_y);
+	bool is_mouse_over_item(float mouse_x, float mouse_y, int item_index);
 	void grab(float mouse_x, float mouse_y);
 	void release();
 	bool is_grabbed();
@@ -53,10 +57,19 @@ public:
 	void set_loc_x(float new_x);
 	void set_loc_y(float new_y);
 
+	void update_item_coordinates();
+	void perform_button_action(int item_index);
+
 	float grabbed_offset_x;
 	float grabbed_offset_y;
 
 	int id;
+	std::vector<window_item> items;
+
+	window_item title_item;
+	window_item close_item;
+
+	bool ready_to_close;
 
 private:
 
@@ -68,11 +81,6 @@ private:
 	float loc_x, loc_y;
 	float width, height;
 
-	window_item title_item;
-	window_item close_item;
-
 	int grabbed;
-
-	std::vector<window_item> items;
 
 };

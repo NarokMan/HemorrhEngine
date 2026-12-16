@@ -18,6 +18,7 @@ Window::Window(SDL_Renderer* renderer, float x, float y, float w, float h, windo
 	grabbed = 0;
 	title_item = rail_item1;
 	close_item = rail_item2;
+	ready_to_close = false;
 
 	TTF_Font* font = TTF_OpenFont("ui/octin_spraypaint_a.ttf", TEXT_SIZE);
 	if (!font) {
@@ -48,6 +49,9 @@ Window::Window(SDL_Renderer* renderer, float x, float y, float w, float h, windo
 			break;
 
 	}
+	title_item.pos_x = loc_x;
+	title_item.pos_y = loc_y;
+
 
 	switch (close_item.item_type) {
 
@@ -70,8 +74,11 @@ Window::Window(SDL_Renderer* renderer, float x, float y, float w, float h, windo
 		break;
 
 	}
+	close_item.pos_x = loc_x + width - close_item.texture_width;
+	close_item.pos_y = loc_y;
 
-	SDL_Log(ANSI_COLOR_GREEN "New '%s' window opened!" ANSI_COLOR_RESET, title_item.data.c_str());
+
+	SDL_Log(ANSI_COLOR_GREEN "New '%s' window opened! close item loc: %f, %f" ANSI_COLOR_RESET, title_item.data.c_str(), close_item.pos_x, close_item.pos_y);
 
 	TTF_CloseFont(font);
 
@@ -85,6 +92,8 @@ void Window::draw(SDL_Renderer* renderer) {
 
 	for (int i = 0; i < items.size(); i++) // Going thru window items and drawing them
 		draw_item(renderer, items[i], loc_x, loc_y + RAIL_HEIGHT + i * TEXT_SIZE);
+
+	
 
 }
 
@@ -144,6 +153,8 @@ void Window::add_item(SDL_Renderer* renderer, window_item item) {
 
 	}
 
+	TTF_CloseFont(font);
+
 }
 
 void Window::draw_outline(SDL_Renderer* renderer) {
@@ -194,6 +205,22 @@ bool Window::is_mouse_over_rail(float mouse_x, float mouse_y) { // check if the 
 bool Window::is_mouse_over_window(float mouse_x, float mouse_y) { // check if the mouse is over this window's body
 	return mouse_x >= loc_x && mouse_x <= loc_x + width && mouse_y >= loc_y + RAIL_HEIGHT && mouse_y <= loc_y + height;
 }
+bool Window::is_mouse_over_item(float mouse_x, float mouse_y, int item_index) { // check if the mouse is over an item
+	if (item_index >= 0 && item_index < items.size()) {
+		window_item item = items[item_index];
+		return mouse_x >= item.pos_x && mouse_x <= item.pos_x + item.texture_width && mouse_y >= item.pos_y && mouse_y <= item.pos_y + item.texture_height;
+	}
+	else {
+		if (item_index == -2) { // check if the mouse is over the title item
+			return mouse_x >= title_item.pos_x && mouse_x <= title_item.pos_x + title_item.texture_width && mouse_y >= title_item.pos_y && mouse_y <= title_item.pos_y + title_item.texture_height;
+		}
+		else if (item_index == -1) { // check if the mouse is over the close item
+			return mouse_x >= close_item.pos_x && mouse_x <= close_item.pos_x + close_item.texture_width && mouse_y >= close_item.pos_y && mouse_y <= close_item.pos_y + close_item.texture_height;
+		}
+	}
+	SDL_Log("%f, %f", close_item.pos_x, close_item.pos_y);
+	return false;
+}
 void Window::grab(float mouse_x, float mouse_y) {
 	grabbed = 1;
 	grabbed_offset_x = mouse_x - loc_x;
@@ -202,6 +229,7 @@ void Window::grab(float mouse_x, float mouse_y) {
 }
 void Window::release() { 
 	grabbed = 0;
+	update_item_coordinates();
 	SDL_Log(ANSI_COLOR_GREEN "Release him!" ANSI_COLOR_RESET);
 }
 float Window::get_loc_x() { return loc_x; }
@@ -210,5 +238,64 @@ void Window::set_loc_x(float new_x) { loc_x = new_x; }
 void Window::set_loc_y(float new_y) { loc_y = new_y; }
 float Window::get_width() { return width; }
 float Window::get_height() { return height; }
+
+void Window::update_item_coordinates() {
+	for (int i = 0; i < items.size(); i++) {
+		items[i].pos_x = loc_x;
+		items[i].pos_y = loc_y + RAIL_HEIGHT + i * TEXT_SIZE;
+	}
+	title_item.pos_x = loc_x;
+	title_item.pos_y = loc_y;
+	close_item.pos_x = loc_x + width - close_item.texture_width;
+	close_item.pos_y = loc_y;
+	SDL_Log(ANSI_COLOR_GREEN "Item coordinates updated for window %d. New close item: %f, %f" ANSI_COLOR_RESET, id, close_item.pos_x, close_item.pos_y);
+}
+
+void Window::perform_button_action(int item_index) {
+
+	if (item_index >= 0 && item_index < items.size()) {
+
+		switch (items[item_index].action) {
+
+		case CLOSE_WINDOW:
+			ready_to_close = true;
+
+			SDL_Log(ANSI_COLOR_GREEN "'%s' clicked on window '%s'(%d). This button should close the window." ANSI_COLOR_RESET, items[item_index].data.c_str(), title_item.data.c_str(), id);
+
+			break;
+
+		}
+
+	}
+	else if (item_index == -1) {
+
+		switch (close_item.action) {
+
+		case CLOSE_WINDOW:
+			ready_to_close = true;
+
+			SDL_Log(ANSI_COLOR_GREEN "'%s' clicked on window '%s'(%d). This button should close the window." ANSI_COLOR_RESET, close_item.data.c_str(), title_item.data.c_str(), id);
+
+			break;
+
+		}
+
+	}
+	else if (item_index == -2) {
+
+		switch (title_item.action) {
+
+		case CLOSE_WINDOW:
+			ready_to_close = true;
+
+			SDL_Log(ANSI_COLOR_GREEN "'%s' clicked on window '%s'(%d). This button should close the window." ANSI_COLOR_RESET, title_item.data.c_str(), title_item.data.c_str(), id);
+
+			break;
+
+		}
+
+	}
+
+}
 
 bool Window::is_grabbed() { return grabbed; }
