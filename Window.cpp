@@ -78,7 +78,7 @@ Window::Window(SDL_Renderer* renderer, float x, float y, float w, float h, windo
 	close_item.pos_y = loc_y;
 
 
-	SDL_Log(ANSI_COLOR_GREEN "New '%s' window opened! close item loc: %f, %f" ANSI_COLOR_RESET, title_item.data.c_str(), close_item.pos_x, close_item.pos_y);
+	SDL_Log(ANSI_COLOR_GREEN "New '%s' window opened!" ANSI_COLOR_RESET, title_item.data.c_str());
 
 	TTF_CloseFont(font);
 
@@ -90,10 +90,11 @@ void Window::draw(SDL_Renderer* renderer) {
 	draw_item(renderer, title_item, loc_x, loc_y);
 	draw_item(renderer, close_item, loc_x + width - close_item.texture_width, loc_y);
 
-	for (int i = 0; i < items.size(); i++) // Going thru window items and drawing them
-		draw_item(renderer, items[i], loc_x, loc_y + RAIL_HEIGHT + i * TEXT_SIZE);
-
-	
+	float cumulative_y = loc_y;
+	for (int i = 0; i < items.size(); i++) { // Going thru window items and drawing them
+		draw_item(renderer, items[i], loc_x, cumulative_y + RAIL_HEIGHT);
+		cumulative_y += items[i].texture_height;
+	}
 
 }
 
@@ -152,6 +153,8 @@ void Window::add_item(SDL_Renderer* renderer, window_item item) {
 		height = RAIL_HEIGHT + TEXT_SIZE * (items.size()) + 10;
 
 	}
+
+	update_item_coordinates();
 
 	TTF_CloseFont(font);
 
@@ -240,15 +243,21 @@ float Window::get_width() { return width; }
 float Window::get_height() { return height; }
 
 void Window::update_item_coordinates() {
+	float cumulative_y = loc_y;
 	for (int i = 0; i < items.size(); i++) {
 		items[i].pos_x = loc_x;
-		items[i].pos_y = loc_y + RAIL_HEIGHT + i * TEXT_SIZE;
+		items[i].pos_y = cumulative_y + RAIL_HEIGHT;
+		cumulative_y += items[i].texture_height;
 	}
+
+	if (height != cumulative_y - loc_y + RAIL_HEIGHT)
+		height = cumulative_y - loc_y + RAIL_HEIGHT;
+
 	title_item.pos_x = loc_x;
 	title_item.pos_y = loc_y;
 	close_item.pos_x = loc_x + width - close_item.texture_width;
 	close_item.pos_y = loc_y;
-	SDL_Log(ANSI_COLOR_GREEN "Item coordinates updated for window %d. New close item: %f, %f" ANSI_COLOR_RESET, id, close_item.pos_x, close_item.pos_y);
+	SDL_Log(ANSI_COLOR_GREEN "Item coordinates updated for window %d." ANSI_COLOR_RESET, id);
 }
 
 void Window::perform_button_action(int item_index) {
@@ -299,3 +308,13 @@ void Window::perform_button_action(int item_index) {
 }
 
 bool Window::is_grabbed() { return grabbed; }
+
+void Window::destroy_textures() {
+
+	SDL_DestroyTexture(title_item.texture);
+	SDL_DestroyTexture(close_item.texture);
+
+	for (int i = 0; i < items.size(); i++)
+		SDL_DestroyTexture(items[i].texture);
+
+}

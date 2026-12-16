@@ -60,6 +60,8 @@ public:
 	void update_item_coordinates();
 	void perform_button_action(int item_index);
 
+	void destroy_textures();
+
 	float grabbed_offset_x;
 	float grabbed_offset_y;
 

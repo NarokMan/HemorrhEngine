@@ -830,7 +830,6 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 	window_array[0].add_item(renderer, { LABEL, "This is a label." });
 	window_array[0].add_item(renderer, { LABEL, "This is another label." });
 	window_array[0].add_item(renderer, { LABEL, "This is the last label." });
-	window_array[0].update_item_coordinates();
 	
 	window_array.push_back(Window(renderer, 503, 203, 200, 150, { LABEL, "Other window" }, { BUTTON, "CLOSE", CLOSE_WINDOW }, maximum_window_id + 1));
 	maximum_window_id++;
@@ -845,10 +844,9 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 	window_array[1].add_item(renderer, { LABEL, "Filler label" });
 	window_array[1].add_item(renderer, { LABEL, "Filler label" });
 	window_array[1].add_item(renderer, { BUTTON, "Filler label", CLOSE_WINDOW });
+	window_array[1].add_item(renderer, { BUTTON, "Filler label 2", CLOSE_WINDOW });
 	window_array[1].add_item(renderer, { LABEL, "Filler label" });
 	window_array[1].add_item(renderer, { LABEL, "Filler label" });
-	window_array[1].add_item(renderer, { LABEL, "Filler label" });
-	window_array[1].update_item_coordinates();
 
     return SDL_APP_CONTINUE;
 
@@ -1771,6 +1769,7 @@ SDL_AppResult SDL_AppIterate(void* appstate)
 
 	for (int i = 0; i < window_array.size(); i++) {
 		if (window_array[i].ready_to_close) {
+			window_array[i].destroy_textures();
 			window_array.erase(window_array.begin() + i);
 			break;
 		}
